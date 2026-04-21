@@ -55,4 +55,25 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
         ]);
     }
+
+    // Socialite: Redirigir a Google
+    public function redirectToGoogle() {
+        return Socialite::driver('google')->redirect();
+    }
+
+    // Socialite: Callback de Google
+    public function handleGoogleCallback() {
+        $googleUser = Socialite::driver('google')->user();
+        
+        $user = User::updateOrCreate([
+            'email' => $googleUser->email,
+        ], [
+            'name' => $googleUser->name,
+            'google_id' => $googleUser->id,
+            'password' => bcrypt(str_random(16)) // Password aleatorio
+        ]);
+
+        Auth::login($user);
+        return redirect('/dashboard');
+    }
 }
